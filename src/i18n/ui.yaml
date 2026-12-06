@@ -80,6 +80,12 @@ space:
   skillsTitle: Tất tần tật
   projectsCode: Những việc mình đã làm
   projectsTitle: Dự án & sự kiện
+  product: Sản phẩm
+  productsCode: Những thứ đang chạy thật
+  productsTitle: Dự án đã triển khai
+  capabilitiesTitle: Tính năng chính
+  contributionsTitle: Phần việc của mình
+  details: Xem chi tiết
 journeys:
   code: Phím 03 · Hành trình
   title: “Cuộc hành trình vạn dặm khởi đầu từ một bước chân”

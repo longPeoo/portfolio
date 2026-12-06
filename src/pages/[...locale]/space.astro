@@ -3,11 +3,12 @@ import { DownloadIcon } from 'lucide-react';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ComingSoon from '@/components/sections/ComingSoon.astro';
 import PageHeader from '@/components/sections/PageHeader.astro';
+import ProductGrid from '@/components/sections/ProductGrid.astro';
 import ProjectCard from '@/components/sections/ProjectCard.astro';
 import SectionHead from '@/components/sections/SectionHead.astro';
 import SkillGrid from '@/components/sections/SkillGrid.astro';
 import { buttonVariants } from '@/components/ui/button';
-import { getProjects } from '@/lib/content';
+import { getProjects, isProduct } from '@/lib/content';
 import { getSite } from '@/lib/site';
 import { getSkills } from '@/lib/skills';
 import { cn } from '@/lib/utils';
@@ -20,12 +21,15 @@ export function getStaticPaths() {
 const { t, locale } = getI18n(Astro.url);
 const site = getSite(locale);
 const skills = getSkills(locale);
-const projects = await getProjects(locale);
+// index = vị trí trong danh sách chung → mã PL-xx trên thẻ khớp với trang chi tiết
+const all = (await getProjects(locale)).map((project, index) => ({ project, index }));
+const products = all.filter(({ project }) => isProduct(project));
+const projects = all.filter(({ project }) => !isProduct(project));
 const { title, intro, code } = t.space;
 ---
 
 <BaseLayout title={title} description={intro}>
-  {projects.length === 0 && skills.length === 0 ? (
+  {all.length === 0 && skills.length === 0 ? (
     <ComingSoon code={code} title={title} intro={intro}>
       {site.cv && (
         <a href={site.cv} class={cn(buttonVariants({ variant: 'launch', size: 'pill' }))} download>
@@ -43,7 +47,7 @@ const { title, intro, code } = t.space;
         )}
       </PageHeader>
 
-      <!-- Mình biết gì (kỹ năng) → mình đã làm gì (dự án, sự kiện) -->
+      <!-- Mình biết gì (kỹ năng) → thứ đang chạy thật (sản phẩm đã triển khai) → mình đã làm gì (dự án, sự kiện) -->
       {skills.length > 0 && (
         <section class="container" aria-label={t.space.skillsTitle}>
           <SectionHead code={t.space.skillsCode} title={t.space.skillsTitle} />
@@ -51,11 +55,18 @@ const { title, intro, code } = t.space;
         </section>
       )}
 
+      {products.length > 0 && (
+        <section class="container projects" aria-label={t.space.productsTitle}>
+          <SectionHead code={t.space.productsCode} title={t.space.productsTitle} />
+          <ProductGrid products={products} />
+        </section>
+      )}
+
       {projects.length > 0 && (
         <section class="container projects" aria-label={t.space.projectsTitle}>
           <SectionHead code={t.space.projectsCode} title={t.space.projectsTitle} />
           <div class="grid">
-            {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+            {projects.map(({ project, index }) => <ProjectCard project={project} index={index} />)}
           </div>
         </section>
       )}

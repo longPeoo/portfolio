@@ -11,6 +11,8 @@ import { countryName } from '@/lib/flags';
 const link = z.object({ label: z.string(), url: z.string() });
 /** CMS lưu ô trống thành '' → coi như chưa điền */
 const blank = (v: unknown) => (v === '' || v === null ? undefined : v);
+/** Một dòng "tên + mô tả" (tính năng của sản phẩm, phần việc của tôi) */
+const point = z.object({ title: z.string(), text: z.string() });
 
 const projects = defineCollection({
   // <tên>/index.md = tiếng Việt; bản tiếng Anh index.en.md nạp ở projectsEn
@@ -25,6 +27,14 @@ const projects = defineCollection({
       role: z.string(),
       /** Tình trạng dự án, hiện như đèn trạng thái: Nominal (đang chạy), Complete (đã xong), Research */
       status: z.enum(['Nominal', 'Complete', 'Research']).default('Complete'),
+      /** product = sản phẩm đã triển khai (thẻ lớn ở mục riêng trên trang Vũ trụ); project = dự án, sự kiện */
+      kind: z.enum(['product', 'project']).default('project'),
+      /** Hình minh hoạ vẽ sẵn (ProductScope.astro), hiện khi chưa có ảnh bìa */
+      visual: z.preprocess(blank, z.enum(['platform', 'maritime', 'land']).optional()),
+      /** Sản phẩm làm được gì: lưới tính năng ở trang chi tiết, 3 dòng đầu hiện trên thẻ */
+      capabilities: z.array(point).default([]),
+      /** Phần việc của tôi trong dự án: bảng ở trang chi tiết */
+      contributions: z.array(point).default([]),
       tags: z.array(z.string()).default([]),
       /** Để trống = thẻ hiện nền trống, trang chi tiết không có ảnh bìa */
       cover: z.preprocess(blank, image().optional()),
@@ -94,6 +104,7 @@ const pages = defineCollection({
    --------------------------------------------------------------- */
 const text = z.preprocess(blank, z.string().optional());
 const photoText = z.array(z.object({ alt: text, caption: text }).partial().nullable()).optional();
+const pointText = z.array(z.object({ title: text, text: text }).partial().nullable()).optional();
 const enOnly = (folder: string) =>
   glob({ pattern: '*/index.en.md', base: `./src/content/${folder}`, generateId: ({ entry }) => entry.split('/')[0] });
 
@@ -103,6 +114,8 @@ const projectsEn = defineCollection({
     title: text,
     summary: text,
     role: text,
+    capabilities: pointText,
+    contributions: pointText,
     tags: z.array(z.string()).optional(),
     coverAlt: text,
     gallery: photoText,

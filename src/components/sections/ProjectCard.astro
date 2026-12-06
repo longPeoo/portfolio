@@ -2,10 +2,12 @@
 /**
  * Thẻ dự án ("payload"): shadcn Card + ảnh bìa.
  * Rê chuột: lưới bản vẽ kỹ thuật hiện lên trên ảnh, 4 góc ngắm vẽ ra, đèn trạng thái sáng.
+ * Chưa có ảnh bìa nhưng đã chọn hình minh hoạ (visual) thì vẽ ProductScope, rê chuột hình sẽ chạy.
  */
 import { Image } from 'astro:assets';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import ProductScope from './ProductScope.astro';
 import { getI18n } from '@/lib/i18n';
 import type { Project } from '@/lib/content';
 
@@ -16,7 +18,7 @@ interface Props {
 
 const { project, index } = Astro.props;
 const { t, path } = getI18n(Astro.url);
-const { title, summary, role, date, tags, cover, coverAlt, status } = project.data;
+const { title, summary, role, date, tags, cover, coverAlt, visual, status } = project.data;
 const code = `PL-${String(index + 1).padStart(2, '0')}`;
 ---
 
@@ -25,6 +27,8 @@ const code = `PL-${String(index + 1).padStart(2, '0')}`;
     <div class="pcard__cover">
       {cover ? (
         <Image src={cover} alt={coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 50vw, 100vw" transition:name={`project-${project.id}`} />
+      ) : visual ? (
+        <ProductScope kind={visual} id={project.id} />
       ) : (
         <div class="pcard__blank" aria-hidden="true"></div>
       )}
@@ -50,11 +54,12 @@ const code = `PL-${String(index + 1).padStart(2, '0')}`;
 
 <style>
   .pcard { display: block; text-decoration: none; height: 100%; transition: transform var(--dur) var(--ease-spring); }
-  .pcard:hover { transform: translateY(-4px); }
+  .pcard:hover { transform: translateY(-4px); --scope-play: running; }
   .pcard__cover { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--c-space); }
   .pcard__cover :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-slow) var(--ease-out); }
   .pcard:hover .pcard__cover :global(img) { transform: scale(1.04); }
   .pcard__blank { position: absolute; inset: 0; background: var(--c-space-2); }
+  .pcard__cover :global(.scope) { position: absolute; inset: 0; }
 
   /* Lưới bản vẽ kỹ thuật */
   .pcard__grid {

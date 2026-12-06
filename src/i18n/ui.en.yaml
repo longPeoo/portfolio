@@ -80,6 +80,12 @@ space:
   skillsTitle: The whole lot
   projectsCode: Things I've done
   projectsTitle: Projects & events
+  product: Product
+  productsCode: Things running for real
+  productsTitle: Deployed projects
+  capabilitiesTitle: Main features
+  contributionsTitle: My part
+  details: See details
 journeys:
   code: Key 03 · Journeys
   title: “A journey of a thousand miles begins with a single step”

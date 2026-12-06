@@ -127,6 +127,42 @@ collections:
           - { label: "Complete — đã xong", value: Complete }
           - { label: "Research — nghiên cứu", value: Research }
         i18n: duplicate
+      - name: kind
+        label: Loại
+        widget: select
+        default: project
+        hint: "Sản phẩm đã triển khai hiện ở mục riêng, phía trên lưới dự án của trang Vũ trụ"
+        options:
+          - { label: "Dự án / sự kiện", value: project }
+          - { label: "Sản phẩm đã triển khai", value: product }
+        i18n: duplicate
+      - name: visual
+        label: Hình minh hoạ (khi chưa có ảnh bìa)
+        widget: select
+        required: false
+        hint: "Hình vẽ sẵn trên thẻ và đầu trang chi tiết. Có ảnh bìa thì ảnh bìa được dùng thay."
+        options:
+          - { label: "Nền tảng: vệ tinh quét các lớp dữ liệu", value: platform }
+          - { label: "Hàng hải: màn radar theo dõi tàu", value: maritime }
+          - { label: "Đất đai: bản đồ phát hiện thay đổi", value: land }
+        i18n: duplicate
+      - name: capabilities
+        label: Tính năng chính (sản phẩm làm được gì)
+        widget: list
+        required: false
+        hint: "3 dòng đầu hiện trên thẻ. Chỉ ghi thông tin đã công khai, không ghi công nghệ bên trong."
+        fields:
+          - { name: title, label: Tên tính năng (ngắn, một dòng), widget: string, i18n: true }
+          - { name: text, label: Mô tả (1–2 câu), widget: text, i18n: true }
+        i18n: true
+      - name: contributions
+        label: Phần việc của tôi
+        widget: list
+        required: false
+        fields:
+          - { name: title, label: Mảng việc, widget: string, i18n: true }
+          - { name: text, label: Tôi đã làm gì (1–2 câu), widget: text, i18n: true }
+        i18n: true
       - { name: tags, label: Hệ thống / công nghệ, widget: list, required: false, hint: "Bản tiếng Anh: dịch các thẻ tiếng Việt (Sụt lún → Land subsidence), tên công nghệ giữ nguyên", i18n: true }
       - { name: cover, label: Ảnh bìa, widget: image, required: false, i18n: duplicate }
       - { name: coverAlt, label: Mô tả ảnh bìa, widget: string, required: false, i18n: true }
@@ -617,6 +653,30 @@ collections:
                 i18n: true
               - name: projectsTitle
                 label: Tiêu đề mục dự án
+                widget: string
+                i18n: true
+              - name: product
+                label: Chữ sau mã PL-xx (sản phẩm đã triển khai)
+                widget: string
+                i18n: true
+              - name: productsCode
+                label: Nhãn mục sản phẩm đã triển khai
+                widget: string
+                i18n: true
+              - name: productsTitle
+                label: Tiêu đề mục sản phẩm đã triển khai
+                widget: string
+                i18n: true
+              - name: capabilitiesTitle
+                label: Tiêu đề lưới tính năng (trang chi tiết)
+                widget: string
+                i18n: true
+              - name: contributionsTitle
+                label: Tiêu đề bảng phần việc của tôi (trang chi tiết)
+                widget: string
+                i18n: true
+              - name: details
+                label: Chữ "xem chi tiết" trên thẻ sản phẩm
                 widget: string
                 i18n: true
             i18n: true

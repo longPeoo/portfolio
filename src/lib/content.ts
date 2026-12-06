@@ -47,9 +47,21 @@ async function translations<C extends Translated<Base>>(collection: C, locale: L
    Dự án
    --------------------------------------------------------------- */
 export type Project = Localized<'projects'>;
+/** Sản phẩm đã triển khai (kind: product): có mục riêng ở trang Vũ trụ, thẻ ProductCard */
+export const isProduct = (p: Project) => p.data.kind === 'product';
 
+/** Dòng "tên + mô tả": ghép bản dịch theo thứ tự, ô trống giữ tiếng Việt */
+const localizePoints = (points: { title: string; text: string }[], over?: ({ title?: string; text?: string } | null)[]) =>
+  points.map((p, i) => ({ title: pick(over?.[i]?.title, p.title), text: pick(over?.[i]?.text, p.text) }));
+
+/**
+ * Sản phẩm đã triển khai xếp trước, rồi tới dự án và sự kiện; trong mỗi nhóm mới nhất trước.
+ * Số hiệu PL-xx = vị trí trong danh sách này, nên thẻ và trang chi tiết luôn khớp nhau.
+ */
 export async function getProjects(locale: Locale = defaultLocale): Promise<Project[]> {
-  const list = (await getCollection('projects', visible)).sort(newestFirst);
+  const list = (await getCollection('projects', visible)).sort(
+    (a, b) => Number(b.data.kind === 'product') - Number(a.data.kind === 'product') || newestFirst(a, b) || a.id.localeCompare(b.id),
+  );
   const en = await translations('projectsEn', locale);
   return list.map((p) => {
     const t = en.get(p.id);
@@ -63,6 +75,8 @@ export async function getProjects(locale: Locale = defaultLocale): Promise<Proje
         title: pick(d.title, p.data.title),
         summary: pick(d.summary, p.data.summary),
         role: pick(d.role, p.data.role),
+        capabilities: localizePoints(p.data.capabilities, d.capabilities),
+        contributions: localizePoints(p.data.contributions, d.contributions),
         tags: d.tags?.length ? d.tags : p.data.tags,
         coverAlt: pick(d.coverAlt, p.data.coverAlt),
         gallery: localizePhotos(p.data.gallery, d.gallery),

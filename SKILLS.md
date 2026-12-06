@@ -9,6 +9,15 @@ Skill tham khảo đã cài trong `.claude/skills/`:
   Danh sách "dấu hiệu AI" trong skill này **không áp dụng** cho các yếu tố đã chốt ở mục 1
   (chính skill ghi: yêu cầu của chủ dự án luôn thắng).
 
+Plugin Claude Code (cài ở phạm vi người dùng, không nằm trong repo): `taste-skill` của Leonxlnx (`/plugin install taste-skill@taste-skill`).
+Skill này viết cho việc dựng **website mới** bằng bộ khung riêng của nó, nên ở đây chỉ dùng phần hợp với thiết kế đã chốt:
+- **Áp dụng:** luật câu chữ (nói thẳng sản phẩm là gì; nút = động từ + thứ nhận được; không số liệu, khách hàng, lời khen tự bịa;
+  không từ sáo như "đột phá", "mạnh mẽ", "seamless"; mỗi thủ pháp tu từ dùng một lần), thẻ "hai tầng, không ba"
+  (thẻ → khung hình → nội dung), lề thẻ ≥ 24px, mọi hàng thẻ đầy và thẳng hàng, vùng bấm ≥ 44px,
+  công cụ `scripts/copy-lint.mjs` (soát chữ tiếng Anh trên trang đã build) và `scripts/shoot.mjs` (chụp cả trang).
+- **Không áp dụng:** bảng màu/font "chia bài", khung `starter.html` + `system.css`, luật "mỗi section một màn hình",
+  cấm hiện dần khi cuộn, cấm chú thích ảnh, cổng `gate.mjs` (nó chấm theo bộ khung của skill, không phải Mission Log).
+
 ---
 
 ## 1. Thiết kế đã chốt: "Mission Log"
@@ -102,6 +111,7 @@ Thang cỡ chữ: `--fs-mono`, `--fs-sm`, `--fs-base`, `--fs-lg`, `--fs-h3`, `--
 | **Quỹ đạo phóng** (P3) | trang Về tôi: `data-trajectory` tự vẽ theo cuộn, `data-stage` bật ra. Trang Vũ trụ: `data-gauge` thanh kỹ năng đầy dần (`SkillGrid.astro`) |
 | **Nền vũ trụ** | trang Về tôi: canvas cố định phủ kín màn hình, nằm sau nội dung (`CosmosBackdrop.astro` + `src/scripts/cosmos.ts`, tải động từ `initCosmos()` trong `motion.ts`). Cuộn hết câu chuyện + timeline (`data-cosmos-track`) = camera lùi theo thang đo thật, 6 bậc L0–L5: Trái Đất (ghim Hà Nội, ngày/đêm) → Trái Đất–Mặt Trăng → hành tinh đá → Hệ Mặt Trời (Kuiper, Oort, Voyager 1) → sao lân cận → Dải Ngân Hà ("Bạn ở đây"). Tối: vũ trụ thật; sáng: bản đồ sao in mực trên giấy. Lớp nền mờ sau cột chữ để chữ luôn đọc được; số đo L/FOV/ZOOM ở góc dưới phải. Không có tác vụ > 50ms (dựng Ngân Hà chia nhiều lượt). Giảm chuyển động: nhảy thẳng tới từng bậc, hình đứng yên |
 | Thẻ dự án | rê chuột: lưới bản vẽ kỹ thuật, 4 góc ngắm, đèn trạng thái sáng; trang chi tiết có album ảnh (`gallery`) và nút "Tất cả dự án" kiểu `launch-outline` |
+| Thẻ sản phẩm đã triển khai | `ProductGrid.astro`: đèn trạng thái xanh nhấp nháy chậm (sản phẩm đang chạy). Rê chuột / focus: thẻ nhấc 4px, 4 góc ngắm vẽ ra, nút mũi tên đổi cam và nhích chéo, **màn hình quan sát chạy** (`ProductScope.astro`): vệ tinh bay qua quét xuống ba lớp dữ liệu (`platform`), tia radar quay + vòng sóng quanh con tàu không phát tín hiệu (`maritime`), thanh so sánh trước/sau trượt qua lại (`land`). Rời chuột thì dừng tại chỗ. Trang chi tiết: màn hình luôn chạy. Giảm chuyển động: đứng yên ở tư thế nghỉ |
 | Thẻ chuyến đi | rê chuột: con dấu hộ chiếu đóng "cộp"; trang chi tiết: con dấu đóng một lần khi mở; nút "Tất cả hành trình" là `launch-outline` cỡ `pill`, mũi tên nhích trái khi rê chuột |
 | Sắp xếp hành trình | `JourneyGrid.astro`: Gần nhất (mặc định) / Xa nhất / A → Z / Z → A; nền cam trượt theo spring tới nút đang chọn, thẻ trượt sang chỗ mới bằng View Transitions (giảm chuyển động: đổi ngay). Hành trình `ongoing` (Việt Nam) luôn trên cùng, chuyến chưa có ngày xếp cuối. Lựa chọn lưu ở `?sort=` |
 | Ảnh polaroid | dán băng keo, xoay nhẹ; rê chuột thì thẳng lại và nhấc lên. Lưới đọc trái → phải: 2 cột (< 480px) → 3 → 4 (≥ 768px) → 5 (≥ 1024px). Trang chủ tối đa 2 dòng đầy |
@@ -162,6 +172,8 @@ Cần kiểu mới thì thêm variant vào `cva` trong `button.tsx` / `badge.tsx
 | Thông báo, chú thích | `Alert` |
 | Đường kẻ phân cách | `Separator` |
 | Thẻ dự án | `Card` (`ProjectCard.astro`) |
+| Thẻ sản phẩm đã triển khai | `Card` + `ProductScope` (`ProductGrid.astro`): lưới theo container query, ≥ 1040px các thẻ thẳng hàng bằng subgrid. Lề thẻ 24px (`[--card-spacing:--spacing(6)]`) |
+| Lưới tính năng, bảng "phần việc của mình" (trang chi tiết dự án) | ô tự vẽ kiểu `.subsystem` (subgrid) và `<dl>` nét đứt như bảng Vai trò / Thời gian, trong `space/[slug].astro` |
 | Xem ảnh phóng to, phát video | `Dialog` (`PhotoGallery.tsx`, `VideoGrid.tsx`) |
 | Lọc video theo nhóm | `Tabs` (`VideoGrid.tsx`) |
 | Sắp xếp danh sách tĩnh (chuyến đi) | nút `aria-pressed` + script thuần (`JourneyGrid.astro`), không hydrate React |
@@ -241,6 +253,7 @@ Cần kiểu mới thì thêm variant vào `cva` trong `button.tsx` / `badge.tsx
 | Chữ cố định trên giao diện (nhãn MSN-xx, tiêu đề mục, nút, bảng tiến độ) | `src/i18n/ui.yaml`, `src/i18n/ui.en.yaml` (zod trong `src/lib/i18n.ts`) |
 | Bản tiếng Anh của tên nghề, câu giới thiệu, menu | `src/data/site.en.yaml` (chỉ các trường cần dịch) |
 | Dự án kỹ thuật, sự kiện, hội thảo | `src/content/projects/<ten-khong-dau>/index.md` + ảnh cùng thư mục, tên ảnh `<tiền-tố>_NN.webp` (bìa `_00`). `date` bắt buộc, `endDate` tuỳ chọn (dự án `Nominal` không có `endDate` hiện "… – nay"), `gallery` như chuyến đi. Chỉ ghi thông tin đã công khai (báo chí, băng rôn sự kiện); dự án cho đơn vị quốc phòng/nhà nước chưa công bố thì không ghi tên đơn vị |
+| Sản phẩm đã triển khai (mục riêng ở trang Vũ trụ, trên lưới dự án) | cùng thư mục `src/content/projects/`, thêm `kind: product`. `visual` (`platform` / `maritime` / `land`) = hình minh hoạ vẽ sẵn khi chưa có ảnh bìa; `capabilities` (tên + mô tả, 3 dòng đầu hiện trên thẻ) và `contributions` (phần việc của tôi) hiện thành lưới và bảng ở trang chi tiết; link đầu tiên trong `links` là nút chính + tên miền trên thẻ. **Chỉ ghi điều trang công khai của sản phẩm đã ghi, không ghi công nghệ bên trong** (ngôn ngữ, framework, hạ tầng); thẻ `tags` là lĩnh vực, không phải công nghệ. Sản phẩm luôn xếp trước dự án nên mang mã PL-01, PL-02… |
 | Chuyến đi (kèm toạ độ cho địa cầu, album, video) | `src/content/journeys/<ten-khong-dau>/index.md` + ảnh cùng thư mục. Tối thiểu: `place`, `countryCode` (ISO 2 chữ → cờ tròn `circle-flags` + tên nước tự động qua `Intl.DisplayNames`, `src/lib/flags.ts`), `lat`, `lng` → chỉ là ghim + cờ trên địa cầu. Có `cover` → thêm thẻ, trang riêng, ảnh ở trang Ảnh (`getStories()` trong `content.ts`). Tên ảnh `<địa-danh>_NN.webp`, ảnh bìa `_00`. `ongoing: true` = hành trình chưa kết thúc (Việt Nam): hiện "… – nay" và `T+n ngày` (`formatElapsed`), số ngày tăng theo mỗi lần build lại (6 giờ/lần) |
 | Trang Về tôi (câu chuyện, timeline) | `src/content/pages/about.md` |
 | Nhạc nền (2–3 bài, phát lần lượt) | `src/data/music.yaml` (zod trong `src/lib/music.ts`), file nhạc ở `public/music/`. CMS: Cài đặt → Nhạc nền |
@@ -274,8 +287,8 @@ src/
 │   ├── layout/      ← MissionBar, Footer, ThemeToggle, MusicToggle, LanguageSwitch, MobileNav (island)
 │   ├── media/       ← island React: MissionsGlobe, PhotoGallery, VideoGrid, VideoPlayer
 │   ├── play/        ← GameCard.astro (thẻ ở /play), santa/ (island SantaApp + các màn, api.ts, santa.css)
-│   └── sections/    ← Hero, HomeSections, PageHeader, SectionHead, ProjectCard, JourneyCard, CosmosBackdrop,
-│                       FlagStrip, JourneyGrid, SkillGrid, ComingSoon, SocialList, NotFound
+│   └── sections/    ← Hero, HomeSections, PageHeader, SectionHead, ProjectCard, ProductGrid, ProductScope, JourneyCard,
+│                       CosmosBackdrop, FlagStrip, JourneyGrid, SkillGrid, ComingSoon, SocialList, NotFound
 ├── content/         ← projects/, journeys/, pages/ (Markdown + ảnh)
 ├── assets/earth/    ← ảnh NASA cho Trái Đất (day, night, moon .webp; day-8k/day-4k chỉ tải khi phóng to địa cầu Hành trình)
 ├── content.config.ts← schema nội dung

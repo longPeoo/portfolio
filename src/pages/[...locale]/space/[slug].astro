@@ -7,8 +7,9 @@ import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { PhotoGallery } from '@/components/media/PhotoGallery';
+import ProductScope from '@/components/sections/ProductScope.astro';
 import { cn } from '@/lib/utils';
-import { getProjects, formatRange } from '@/lib/content';
+import { getProjects, isProduct, formatRange } from '@/lib/content';
 import { toGalleryPhotos } from '@/lib/photos';
 import { getI18n, localeParams, fmt, LOCALES, defaultLocale, type Locale } from '@/lib/i18n';
 
@@ -24,7 +25,10 @@ export async function getStaticPaths() {
 
 const { project, index } = Astro.props;
 const { t, locale, path } = getI18n(Astro.url);
-const { title, summary, role, date, endDate, tags, cover, coverAlt, gallery, links, status } = project.data;
+const { title, summary, role, date, endDate, tags, cover, coverAlt, visual, capabilities, contributions, gallery, links, status } = project.data;
+/** Sản phẩm đã triển khai: đầu trang chia đôi (chữ + màn hình quan sát), nút mở sản phẩm ngay dưới tóm tắt */
+const product = isProduct(project);
+const code = `PL-${String(index + 1).padStart(2, '0')}`;
 const { Content } = await render(project.source);
 const photos = await toGalleryPhotos(gallery);
 const og = cover ? (await getImage({ src: cover, width: 1200, format: 'jpg' })).src : undefined;
@@ -45,9 +49,34 @@ const article = {
       <ArrowLeftIcon data-icon="inline-start" /> {t.space.back}
     </a>
 
-    <p class="mono muted">PL-{String(index + 1).padStart(2, '0')} · {t.space.payload} · {t.common.projectStatus[status]}</p>
-    <h1>{title}</h1>
-    <p class="case__lead">{summary}</p>
+    {product ? (
+      <header class="dossier">
+        <div class="dossier__text">
+          <p class="mono muted">{code} · {t.space.product} · {t.common.projectStatus[status]}</p>
+          <h1>{title}</h1>
+          <p class="case__lead">{summary}</p>
+          {links[0] && (
+            <a href={links[0].url} target="_blank" rel="noopener noreferrer" class={cn(buttonVariants({ variant: 'launch', size: 'pill' }), 'dossier__cta')}>
+              {links[0].label} <ArrowUpRightIcon data-icon="inline-end" />
+            </a>
+          )}
+        </div>
+        <div class="dossier__scope" transition:name={`project-${project.id}`}>
+          {cover ? (
+            <Image src={cover} alt={coverAlt} widths={[640, 960, 1280]} sizes="(min-width: 960px) 50vw, 100vw" loading="eager" />
+          ) : (
+            <ProductScope kind={visual ?? 'platform'} id={project.id} live />
+          )}
+          <span class="dossier__corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </div>
+      </header>
+    ) : (
+      <Fragment>
+        <p class="mono muted">{code} · {t.space.payload} · {t.common.projectStatus[status]}</p>
+        <h1>{title}</h1>
+        <p class="case__lead">{summary}</p>
+      </Fragment>
+    )}
 
     <dl class="case__meta">
       <div><dt class="mono muted">{t.space.role}</dt><dd>{role}</dd></div>
@@ -57,13 +86,41 @@ const article = {
       )}
     </dl>
 
-    {cover && (
+    {cover && !product && (
       <Image src={cover} alt={coverAlt} widths={[800, 1200, 1800]} sizes="(min-width: 1320px) 1240px, 100vw" class="case__cover" transition:name={`project-${project.id}`} loading="eager" />
     )}
 
     <div class="prose prose-lg case__body">
       <Content />
     </div>
+
+    {capabilities.length > 0 && (
+      <section class="case__section" aria-labelledby="caps-title">
+        <h2 id="caps-title">{t.space.capabilitiesTitle}</h2>
+        <ul class="caps">
+          {capabilities.map((c) => (
+            <li class="cap" data-reveal>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {contributions.length > 0 && (
+      <section class="case__section" aria-labelledby="work-title">
+        <h2 id="work-title">{t.space.contributionsTitle}</h2>
+        <dl class="work" data-reveal>
+          {contributions.map((c) => (
+            <div class="work__row">
+              <dt>{c.title}</dt>
+              <dd>{c.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
 
     {photos.length > 0 && (
       <section class="case__gallery" aria-labelledby="gallery-title">
@@ -112,4 +169,50 @@ const article = {
   .case__links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .case__gallery { margin-top: var(--section-y); }
   .case__gallery h2 { font-size: var(--fs-h3); margin-block: var(--space-2) var(--space-6); }
+
+  /* --- Sản phẩm đã triển khai: đầu trang chia đôi, chữ bên trái, màn hình quan sát bên phải --- */
+  .dossier { display: grid; gap: var(--space-8); }
+  .dossier h1 { max-width: 14ch; }
+  .dossier__cta { margin-top: var(--space-8); }
+  .dossier__scope { position: relative; aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden; background: var(--c-space); }
+  .dossier__scope :global(.scope) { position: absolute; inset: 0; }
+  .dossier__scope :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .dossier__corners i { position: absolute; width: 18px; height: 18px; border: 2px solid color-mix(in oklab, var(--c-paper) 70%, transparent); }
+  .dossier__corners i:nth-child(1) { top: 18px; left: 18px; border-right: 0; border-bottom: 0; }
+  .dossier__corners i:nth-child(2) { top: 18px; right: 18px; border-left: 0; border-bottom: 0; }
+  .dossier__corners i:nth-child(3) { bottom: 18px; left: 18px; border-right: 0; border-top: 0; }
+  .dossier__corners i:nth-child(4) { bottom: 18px; right: 18px; border-left: 0; border-top: 0; }
+  @media (min-width: 960px) {
+    .dossier { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-12); align-items: center; }
+  }
+
+  .case__section { margin-top: var(--section-y); }
+  .case__section h2 { font-size: var(--fs-h3); margin-bottom: var(--space-8); }
+
+  /* Lưới tính năng: mỗi ô dùng chung 2 dòng (subgrid) → tên dài ngắn khác nhau thì mô tả vẫn thẳng hàng */
+  .caps { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  .cap {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-3);
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--bg-elev);
+  }
+  .cap h3 { display: flex; align-items: baseline; gap: var(--space-3); font-size: 1.125rem; line-height: 1.25; text-wrap: balance; }
+  .cap h3::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); translate: 0 -2px; }
+  .cap p { font-size: 0.9375rem; line-height: 1.6; color: var(--fg-muted); }
+  @media (min-width: 600px) { .caps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 960px) { .caps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  /* Phần việc của mình: bảng hai cột, nét đứt như bảng Vai trò / Thời gian phía trên */
+  .work { margin: 0; }
+  .work__row { display: grid; gap: var(--space-2); padding-block: var(--space-6); border-top: 1px dashed var(--line); }
+  .work dt { font-family: var(--font-display); font-weight: 750; font-stretch: 112%; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.015em; }
+  .work dd { margin: 0; max-width: 60ch; color: var(--fg-muted); }
+  @media (min-width: 760px) {
+    .work__row { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: var(--space-8); align-items: baseline; }
+  }
 </style>
